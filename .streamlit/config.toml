@@ -1,0 +1,37 @@
+# Theme partage de la plateforme (accueil + module 1 + module 2).
+# Les Couleurs specifiques a chaque module restent dans style_cnn.css / style_gru.css.
+
+[theme]
+base = "light"
+primaryColor = "#0f766e"
+backgroundColor = "#f7fafc"
+secondaryBackgroundColor = "#eef2f7"
+textColor = "#0f172a"
+borderColor = "#dbe4ee"
+linkColor = "#0f766e"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap"
+baseRadius = "0.7rem"
+buttonRadius = "0.75rem"
+showWidgetBorder = true
+showSidebarBorder = false
+linkUnderline = false
+paddingTop = "1.2rem"
+paddingBottom = "2.4rem"
+chartCategoricalColors = ["#0f766e", "#4f46e5", "#14b8a6", "#f59e0b", "#ef4444", "#059669", "#64748b"]
+
+[theme.sidebar]
+backgroundColor = "#0f172a"
+secondaryBackgroundColor = "#1e293b"
+textColor = "#f8fafc"
+borderColor = "#334155"
+primaryColor = "#2dd4bf"
+linkColor = "#5eead4"
+
+[server]
+# Watcher desactive : ce dossier contient .venv, un wheel PyTorch de 3,4 Go,
+# des sauvegardes, etc. Le watcher deborde ("buffer overflow") et les nouvelles
+# sessions navigateur ne recivent plus leur execution (page qui tourne sans fin).
+# Contrepartie : pas de rechargement automatique apres modification du code —
+# relancer le serveur (Ctrl+C puis streamlit run app.py) pour appliquer les changements.
+fileWatcherType = "none"

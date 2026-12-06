@@ -1,0 +1,43 @@
+{
+  "architecture": "efficientnet_b0",
+  "classes": [
+    "drive",
+    "legglance-flick",
+    "pullshot",
+    "sweep"
+  ],
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "pretraitement": "ouverture RGB, Resize((224, 224)), ToTensor, Normalize(mean, std)",
+  "accuracy_test": 0.6854460093896714,
+  "n_train": 1744,
+  "n_val": 404,
+  "n_test": 426,
+  "seed": 42,
+  "dropout_tete": 0.5,
+  "politique_tta": [
+    "normale"
+  ],
+  "blocs_degeles_phase2": 3,
+  "lr_tete_phase2": 0.0001,
+  "lr_backbone_phase2": 2e-05,
+  "validation": {
+    "accuracy": 0.6905940594059405,
+    "f1_macro": 0.6921361519528908
+  },
+  "test": {
+    "accuracy": 0.6854460093896714,
+    "f1_macro": 0.6876731670586913
+  },
+  "plus_grand_score_sift_test_train": 7,
+  "source": "CNN_final_compromis_sans_fuite.ipynb"
+}

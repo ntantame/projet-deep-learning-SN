@@ -1,0 +1,41 @@
+{
+  "architecture": "ResNet50",
+  "model_name": "TL ResNet50 (fine-tune)",
+  "framework": "pytorch",
+  "classes": [
+    "drive",
+    "legglance-flick",
+    "pullshot",
+    "sweep"
+  ],
+  "class_names": [
+    "drive",
+    "legglance-flick",
+    "pullshot",
+    "sweep"
+  ],
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "dropout": 0.3,
+  "pretraitement": "ouverture RGB, Resize((224, 224)), ToTensor, Normalize(mean, std)",
+  "accuracy_test": 0.6798245614035088,
+  "n_test": 684,
+  "validation": {
+    "accuracy": 0.7276536312849162,
+    "f1_macro": 0.732782597055804
+  },
+  "test": {
+    "accuracy": 0.6798245614035088,
+    "f1_macro": 0.6785126275264936
+  },
+  "source": "CNN-NTANTAME_TED.ipynb - TL ResNet50 (fine-tune), poids sauvegarde sous le nom cricket_cnn_best.pt dans le notebook"
+}

@@ -1,0 +1,93 @@
+/* =====================================================================================
+   style_gru.css : module 2 (prévision BAC). Couleur d'accent : indigo / cyan.
+   ===================================================================================== */
+:root {
+  --accent: #4f46e5;
+  --accent-2: #06b6d4;
+  --accent-doux: #e0e7ff;
+  --accent-fonce: #3730a3;
+}
+.stApp {
+  background:
+    radial-gradient(1000px 460px at 5% -10%, #e0e7ff 0%, transparent 60%),
+    radial-gradient(900px 420px at 100% 0%, #cffafe 0%, transparent 55%),
+    var(--bg);
+}
+.bandeau { background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 52%, #0891b2 100%); }
+.entete-icone { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.titre-section::before { background: linear-gradient(180deg, var(--accent), var(--accent-2)); }
+
+/* ---------- Indicateurs clés ---------- */
+.kpi {
+  background: var(--surface); border: 1px solid var(--bordure); border-radius: 18px; padding: 1rem 1.2rem;
+  box-shadow: var(--ombre); margin: 0.6rem 0 1rem 0; border-top: 4px solid var(--accent);
+  height: 100%; transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.kpi:hover { transform: translateY(-3px); box-shadow: var(--ombre-forte); }
+.kpi-titre { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.kpi-valeur { font-size: 1.55rem; font-weight: 800; margin: 0.25rem 0 0.1rem 0; line-height: 1.2; }
+.kpi-sous { font-size: 0.82rem; color: var(--muted); }
+
+/* ---------- Alertes ---------- */
+.alerte {
+  background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 14px;
+  padding: 0.8rem 1.1rem; margin: 0.4rem 0 1rem 0; font-size: 0.94rem; line-height: 1.55;
+}
+.alerte-douce { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; margin-top: 1rem; }
+
+/* ---------- Explication ---------- */
+.explication-ligne { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.6rem 0; border-bottom: 1px dashed var(--bordure); }
+.explication-ligne:last-child { border-bottom: none; }
+.explication-icone {
+  flex: 0 0 34px; height: 34px; border-radius: 10px; background: var(--accent-doux); color: var(--accent-fonce);
+  display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+}
+
+/* ---------- Page résultat ---------- */
+.resultat-actions { margin-top: 1rem; }
+.resultat-actions div.stButton > button { margin-bottom: 0.3rem; }
+
+/* ---------- Formulaires ---------- */
+div[role="radiogroup"] label,
+div[role="radiogroup"] label p,
+div[role="radiogroup"] label span { color: #1e293b !important; font-weight: 650 !important; }
+textarea, [data-testid="stTextArea"] textarea, [data-baseweb="textarea"] textarea {
+  border-radius: 12px !important; border: 1px solid #cbd5e1 !important;
+  background-color: #ffffff !important; color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important; caret-color: var(--accent) !important;
+}
+textarea::placeholder { color: #94a3b8 !important; -webkit-text-fill-color: #94a3b8 !important; }
+textarea::selection { background-color: #c7d2fe !important; color: #1e1b4b !important; }
+
+/* ---------- Onglets ---------- */
+[data-testid="stTabs"] [role="tab"] {
+  color: #334155 !important; opacity: 1 !important; font-weight: 700 !important;
+  background-color: transparent !important;
+}
+[data-testid="stTabs"] [role="tab"] * {
+  color: #334155 !important; opacity: 1 !important; -webkit-text-fill-color: #334155 !important;
+}
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { color: var(--accent-fonce) !important; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] * {
+  color: var(--accent-fonce) !important; -webkit-text-fill-color: var(--accent-fonce) !important;
+}
+[data-testid="stTabs"] [role="tab"]:hover,
+[data-testid="stTabs"] [role="tab"]:hover * {
+  color: #4338ca !important; -webkit-text-fill-color: #4338ca !important;
+}
+
+/* ---------- Divers ---------- */
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p,
+[data-testid="stExpander"] summary span { color: #1e293b !important; font-weight: 650 !important; }
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] span { color: #334155 !important; font-weight: 650 !important; }
+[data-testid="stAppViewContainer"] a { color: #4338ca !important; font-weight: 600; }
+[data-testid="stAppViewContainer"] a:hover { color: #312e81 !important; text-decoration: underline; }
+div.stButton > button[kind="primary"],
+div.stButton > button[data-testid="stBaseButton-primary"] {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+  border: none !important; color: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(79, 70, 229, 0.28);
+}
+div.stButton > button[kind="primary"]:hover { color: #ffffff !important; filter: brightness(1.05); }

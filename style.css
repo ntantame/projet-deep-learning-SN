@@ -1,0 +1,248 @@
+/* =====================================================================================
+   style.css : base commune (accueil de la plateforme + composants partages)
+   ===================================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #f7fafc;
+  --surface: #ffffff;
+  --texte: #0f172a;
+  --muted: #64748b;
+  --bordure: #e2e8f0;
+  --accent: #0f766e;
+  --accent-2: #14b8a6;
+  --accent-doux: #ccfbf1;
+  --accent-fonce: #115e59;
+  --ombre: 0 10px 30px rgba(15, 23, 42, 0.07);
+  --ombre-forte: 0 18px 42px rgba(15, 23, 42, 0.16);
+  --rayon: 18px;
+}
+
+/* ---------- Page ---------- */
+html, body, .stApp, [class*="css"] {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.stApp {
+  background:
+    radial-gradient(1100px 480px at 8% -8%, #e0f2fe 0%, transparent 60%),
+    radial-gradient(900px 420px at 100% 0%, #ecfdf5 0%, transparent 55%),
+    var(--bg);
+  color: var(--texte);
+}
+#MainMenu, footer { visibility: hidden; }
+header[data-testid="stHeader"] { background: transparent; }
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display: none; }
+
+/* On elargit la zone de contenu pour occuper les grands ecrans. */
+.block-container {
+  max-width: 1560px;
+  padding-left: 2.4rem;
+  padding-right: 2.4rem;
+}
+.stMarkdown p, .stMarkdown li { color: var(--texte); }
+.stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown h4 { letter-spacing: -0.02em; }
+
+/* ---------- Boutons ---------- */
+div.stButton > button, div.stDownloadButton > button, div.stFormSubmitButton > button {
+  border-radius: 12px;
+  font-weight: 650;
+  padding: 0.62rem 1rem;
+  border: 1px solid var(--bordure);
+  background: #ffffff;
+  color: var(--texte);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+div.stButton > button *, div.stDownloadButton > button * { color: inherit; }
+div.stButton > button:hover, div.stDownloadButton > button:hover {
+  border-color: var(--accent);
+  color: var(--accent-fonce);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+}
+div.stButton > button:active, div.stDownloadButton > button:active { transform: translateY(0); }
+div.stButton > button[kind="primary"],
+div.stButton > button[data-testid="stBaseButton-primary"] {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 10px 22px rgba(15, 118, 110, 0.28);
+}
+div.stButton > button[kind="primary"]:hover,
+div.stButton > button[data-testid="stBaseButton-primary"]:hover {
+  color: #ffffff;
+  filter: brightness(1.05);
+  box-shadow: 0 14px 28px rgba(15, 118, 110, 0.34);
+}
+div.stButton > button:disabled, div.stDownloadButton > button:disabled { opacity: 0.5; transform: none; }
+button[data-baseweb="tab"] { font-weight: 650; }
+
+/* ---------- En-tête d'un module ---------- */
+.entete-module { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.9rem; }
+.entete-icone {
+  width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.7rem; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2);
+}
+.entete-titre { font-size: 1.25rem; font-weight: 800; color: var(--texte); line-height: 1.2; }
+.entete-sous { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
+
+/* ---------- Bandeaux ---------- */
+.bandeau {
+  position: relative; overflow: hidden; text-align: center;
+  background: linear-gradient(135deg, #0b1220 0%, #12304f 55%, var(--accent) 100%);
+  border-radius: 22px;
+  padding: 2rem 2.2rem;
+  margin: 0.3rem 0 1.4rem 0;
+  box-shadow: var(--ombre-forte);
+}
+.bandeau::after {
+  content: ""; position: absolute; width: 360px; height: 360px; right: -110px; top: -150px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.35), transparent 70%);
+}
+.bandeau h2 { color: #ffffff !important; margin: 0 0 0.5rem 0 !important; padding: 0 !important; font-size: 1.85rem; font-weight: 800; line-height: 1.2; position: relative; z-index: 1; }
+.bandeau p { color: rgba(255, 255, 255, 0.92) !important; margin: 0 auto; font-size: 1.02rem; line-height: 1.6; max-width: 900px; position: relative; z-index: 1; }
+.bandeau p b { color: #ffffff; }
+.bandeau-petit { padding: 1.3rem 1.8rem; }
+.bandeau-petit h2 { font-size: 1.45rem; }
+.bandeau h2 a, .hero h1 a { display: none; }
+
+/* ---------- Titres de section ---------- */
+.titre-section {
+  font-size: 1.15rem; font-weight: 800; color: var(--texte); margin: 1.6rem 0 0.9rem 0;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.titre-section::before {
+  content: ""; width: 5px; height: 1.2em; border-radius: 4px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+}
+
+/* ---------- Cartes ---------- */
+.carte {
+  background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon);
+  padding: 1.1rem 1.3rem; box-shadow: var(--ombre); margin-bottom: 0.8rem; color: var(--texte); line-height: 1.6;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.carte:hover { box-shadow: var(--ombre-forte); }
+.carte p { margin: 0 0 0.6rem 0; color: var(--texte); }
+.carte code { background: #eef2f7; padding: 1px 6px; border-radius: 6px; }
+.liste { margin: 0; padding-left: 1.15rem; }
+.liste li { margin-bottom: 0.45rem; color: var(--texte); line-height: 1.55; }
+
+.carte-info .info-icone { font-size: 1.8rem; margin-bottom: 0.4rem; }
+.carte-info .info-titre { font-weight: 800; margin-bottom: 0.3rem; }
+.carte-info .info-texte { font-size: 0.93rem; color: var(--muted); line-height: 1.55; }
+
+/* Cartes d'etapes (utilisees par les pages d'accueil des deux modules) */
+.etape-carte { text-align: left; height: 100%; }
+.etape-numero {
+  width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #ffffff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); margin-bottom: 0.7rem;
+}
+.etape-titre { font-weight: 700; margin-bottom: 0.25rem; color: var(--texte); }
+.etape-texte { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+
+/* ---------- Page d'accueil de la plateforme ---------- */
+.hero {
+  position: relative; overflow: hidden; text-align: center;
+  background: linear-gradient(135deg, #0b1220 0%, #12304f 50%, #0f766e 100%);
+  border-radius: 28px; padding: 3rem 3rem 2.6rem 3rem; margin-bottom: 1.2rem; box-shadow: var(--ombre-forte);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.hero::after {
+  content: ""; position: absolute; width: 420px; height: 420px; right: -120px; top: -140px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.35), transparent 70%);
+}
+.hero-badge {
+  display: inline-block; padding: 0.3rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  background: rgba(255, 255, 255, 0.14); color: #ccfbf1; margin-bottom: 1rem; position: relative; z-index: 1;
+}
+.hero h1 {
+  color: #ffffff !important; font-size: clamp(2.6rem, 3.8vw, 4.1rem); font-weight: 800; line-height: 1.12; margin: 0 0 1rem 0 !important;
+  padding: 0 !important; position: relative; z-index: 1; max-width: 100%;
+}
+.hero p { color: rgba(255, 255, 255, 0.88) !important; font-size: 1.12rem; line-height: 1.65; max-width: 1150px; margin-inline: auto; position: relative; z-index: 1; }
+.hero p b { color: #ffffff; }
+.chips { margin-top: 1.4rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; position: relative; z-index: 1; }
+.chip {
+  padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22); color: #e2e8f0;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.chip:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-1px); }
+
+.carte-module {
+  background: var(--surface); border: 1px solid var(--bordure); border-radius: 24px; padding: 1.8rem 1.8rem 1.4rem 1.8rem;
+  box-shadow: var(--ombre); margin-bottom: 0.9rem; transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-height: 420px; height: 100%;
+}
+.carte-module:hover { transform: translateY(-5px); box-shadow: var(--ombre-forte); }
+.carte-module.cnn { border-top: 6px solid #059669; }
+.carte-module.gru { border-top: 6px solid #4f46e5; }
+.carte-module-icone {
+  width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 2rem;
+  margin-bottom: 1rem;
+}
+.carte-module.cnn .carte-module-icone { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+.carte-module.gru .carte-module-icone { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); }
+.carte-module-numero { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.carte-module h3 { margin: 0.2rem 0 0.6rem 0 !important; padding: 0 !important; font-size: 1.35rem; font-weight: 800; color: var(--texte); }
+.carte-module p { color: #334155; line-height: 1.6; font-size: 0.97rem; }
+.carte-module ul { padding-left: 1.1rem; color: #334155; line-height: 1.8; font-size: 0.95rem; }
+.carte-module-tags { margin-top: 0.8rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.carte-module-tags span { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.7rem; border-radius: 999px; background: #f1f5f9; color: #475569; }
+.carte-module h3 a { display: none; }
+
+.pied { margin-top: 2.4rem; padding-top: 1.2rem; border-top: 1px solid var(--bordure); text-align: center; font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+
+/* ---------- Composants natifs ---------- */
+[data-testid="stMetric"] {
+  background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon);
+  padding: 0.9rem 1.1rem; box-shadow: var(--ombre);
+}
+[data-testid="stMetricValue"] { font-weight: 800; letter-spacing: -0.02em; }
+[data-testid="stMetricLabel"] p { color: var(--muted); font-size: 0.82rem; }
+[data-testid="stMetricDelta"] { font-size: 0.8rem; }
+[data-testid="stImage"] img { border-radius: 14px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12); width: 100%; }
+[data-testid="stExpander"] { border: 1px solid var(--bordure); border-radius: 14px; background: var(--surface); box-shadow: var(--ombre); }
+div[data-testid="stAlert"] { border-radius: 14px; }
+div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; box-shadow: var(--ombre); }
+
+/* ---------- Champs de saisie ---------- */
+[data-testid="stFileUploader"] section, [data-testid="stFileUploaderDropzone"] {
+  border: 2px dashed #94a3b8; border-radius: 18px; background: #ffffff; padding: 1.6rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+[data-testid="stFileUploader"] section:hover, [data-testid="stFileUploaderDropzone"]:hover {
+  border-color: var(--accent); background: #f8fffd;
+}
+textarea, [data-testid="stTextInput"] input, [data-testid="stDateInput"] input {
+  border-radius: 12px !important;
+}
+div[role="radiogroup"] { gap: 0.5rem; }
+div[role="radiogroup"] label {
+  background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; padding: 0.45rem 0.9rem;
+}
+
+/* ---------- Barres de défilement ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; background-clip: content-box; }
+
+/* ---------- Adaptatif ---------- */
+@media (max-width: 900px) {
+  .block-container { padding-left: 1rem; padding-right: 1rem; }
+  .hero { padding: 2rem 1.5rem; }
+  .hero h1 { font-size: 2rem; }
+  .bandeau { padding: 1.5rem 1.3rem; }
+  .carte-module { min-height: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -1,0 +1,49 @@
+{
+  "architecture": "efficientnet_b0",
+  "classes": [
+    "drive",
+    "legglance-flick",
+    "pullshot",
+    "sweep"
+  ],
+  "taille_image": 224,
+  "normalisation": {
+    "moyenne": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "ecart": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "politique_tta": [
+    "normale"
+  ],
+  "blocs_degeles_phase2": 3,
+  "dropout_tete": 0.5,
+  "lr_tete_phase2": 0.0001,
+  "lr_backbone_phase2": 2e-05,
+  "validation": {
+    "accuracy": 0.6905940594059405,
+    "f1_macro": 0.6921361519528908
+  },
+  "test": {
+    "accuracy": 0.6854460093896714,
+    "f1_macro": 0.6876731670586913
+  },
+  "images": {
+    "train": 1744,
+    "validation": 404,
+    "test": 426
+  },
+  "scenes": {
+    "train": 88,
+    "validation": 19,
+    "test": 21
+  },
+  "plus_grand_score_sift_test_train": 7,
+  "graine": 42
+}

@@ -1,0 +1,31 @@
+{
+  "architecture": "EfficientNetB0",
+  "classes": [
+    "drive",
+    "legglance-flick",
+    "pullshot",
+    "sweep"
+  ],
+  "accuracy_validation_fine_tuning": 0.6891,
+  "accuracy_test": 0.7353,
+  "f1_macro_test": 0.7391,
+  "ece_test_avant_calibration": 0.039,
+  "ece_test_apres_calibration": 0.039,
+  "temperature_calibration": 1.0,
+  "nombre_images_train": 3094,
+  "nombre_images_validation": 862,
+  "nombre_images_test": 767,
+  "taille_image": 224,
+  "normalisation": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  }
+}
