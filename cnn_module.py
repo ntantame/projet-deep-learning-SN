@@ -5,6 +5,7 @@ Pages : Accueil, Analyser des images, Resultats (+ detail d'une image), Historiq
 Le style est dans style_cnn.css (aucun CSS dans ce fichier).
 """
 import csv
+import tempfile
 import html as _html
 import io
 import json
@@ -25,9 +26,34 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 BASE_DIR = Path(__file__).resolve().parent
-FICHIER_HISTORIQUE_CNN = BASE_DIR / "historique_cnn.csv"
-DOSSIER_IMAGES_CNN = BASE_DIR / "historique_images_cnn"
 _CLASSES_HISTORIQUE = ["drive", "legglance-flick", "pullshot", "sweep"]
+_DOSSIER_HISTORIQUE = None
+
+
+def dossier_historique():
+    global _DOSSIER_HISTORIQUE
+    if _DOSSIER_HISTORIQUE is not None:
+        return _DOSSIER_HISTORIQUE
+    for candidat in [BASE_DIR / "historique_stockage", Path(tempfile.gettempdir()) / "ntantame_historique"]:
+        try:
+            candidat.mkdir(parents=True, exist_ok=True)
+            sonde = candidat / ".ecriture_ok"
+            sonde.write_text("ok", encoding="utf-8")
+            sonde.unlink()
+            _DOSSIER_HISTORIQUE = candidat
+            return candidat
+        except Exception:
+            continue
+    _DOSSIER_HISTORIQUE = BASE_DIR
+    return BASE_DIR
+
+
+def fichier_historique_cnn():
+    return dossier_historique() / "historique_cnn.csv"
+
+
+def dossier_images_cnn():
+    return dossier_historique() / "historique_images_cnn"
 FORMATS = ["jpg", "jpeg", "png", "webp", "bmp"]
 ACCENT = "#059669"
 GRIS = "#cbd5e1"
@@ -368,12 +394,17 @@ def afficher_figure(fig):
 # --------------------------------------------------------------------------------------
 def charger_historique_cnn():
     entrees = []
-    if not FICHIER_HISTORIQUE_CNN.exists():
+    fichier = fichier_historique_cnn()
+    if not fichier.exists():
+        fichier = BASE_DIR / "historique_cnn.csv"
+    if not fichier.exists():
         return entrees
     try:
-        with open(FICHIER_HISTORIQUE_CNN, newline="", encoding="utf-8") as fichier:
-            for ligne in csv.DictReader(fichier):
-                chemin_image = BASE_DIR / ligne["image"]
+        with open(fichier, newline="", encoding="utf-8") as f:
+            for ligne in csv.DictReader(f):
+                chemin_image = dossier_images_cnn() / Path(ligne["image"]).name
+                if not chemin_image.exists():
+                    chemin_image = BASE_DIR / ligne["image"]
                 if not chemin_image.exists():
                     continue
                 entrees.append({
@@ -389,31 +420,43 @@ def charger_historique_cnn():
 
 def sauvegarder_entree_cnn(entree):
     try:
-        DOSSIER_IMAGES_CNN.mkdir(exist_ok=True)
+        dossier_images = dossier_images_cnn()
+        dossier_images.mkdir(parents=True, exist_ok=True)
         nom_image = entree["id"] + ".jpg"
-        (DOSSIER_IMAGES_CNN / nom_image).write_bytes(entree["image"])
-        existe = FICHIER_HISTORIQUE_CNN.exists()
-        with open(FICHIER_HISTORIQUE_CNN, "a", newline="", encoding="utf-8") as fichier:
-            ecrivain = csv.writer(fichier)
+        (dossier_images / nom_image).write_bytes(entree["image"])
+        fichier = fichier_historique_cnn()
+        existe = fichier.exists()
+        with open(fichier, "a", newline="", encoding="utf-8") as f:
+            ecrivain = csv.writer(f)
             if not existe:
                 ecrivain.writerow(["id", "date", "nom", "classe", "confiance"]
                                   + [f"proba_{c}" for c in _CLASSES_HISTORIQUE] + ["image"])
             ecrivain.writerow([entree["id"], entree["date"], entree["nom"], entree["classe"], entree["confiance"]]
                               + [entree["probas"].get(c, 0.0) for c in _CLASSES_HISTORIQUE]
-                              + [f"historique_images_cnn/{nom_image}"])
-    except Exception:
-        pass
+                              + [nom_image])
+        if "cnn_erreur_stockage" in st.session_state:
+            del st.session_state["cnn_erreur_stockage"]
+    except Exception as e:
+        try:
+            st.session_state["cnn_erreur_stockage"] = str(e)
+        except Exception:
+            pass
 
 
 def effacer_historique_cnn_disque():
-    try:
-        if FICHIER_HISTORIQUE_CNN.exists():
-            FICHIER_HISTORIQUE_CNN.unlink()
-        if DOSSIER_IMAGES_CNN.exists():
-            for fichier in DOSSIER_IMAGES_CNN.glob("*"):
+    for fichier in [fichier_historique_cnn(), BASE_DIR / "historique_cnn.csv"]:
+        try:
+            if fichier.exists():
                 fichier.unlink()
-    except Exception:
-        pass
+        except Exception:
+            pass
+    for dossier in [dossier_images_cnn(), BASE_DIR / "historique_images_cnn"]:
+        try:
+            if dossier.exists():
+                for f in dossier.glob("*"):
+                    f.unlink()
+        except Exception:
+            pass
 
 
 def initialiser_etat():
@@ -730,10 +773,12 @@ def page_detail(modele, config):
 
 def page_historique():
     historique = st.session_state.cnn_historique
+    if st.session_state.get("cnn_erreur_stockage"):
+        st.warning("La sauvegarde locale de l'historique a échoué : " + str(st.session_state.cnn_erreur_stockage))
     st.markdown(html("""
         <div class="bandeau bandeau-petit">
           <h2>Historique des prédictions</h2>
-          <p>Toutes les images classées pendant cette session.</p>
+          <p>Toutes les images classées, conservées même après rechargement de la page.</p>
         </div>"""), unsafe_allow_html=True)
     if not historique:
         st.info("L'historique est vide. Analysez des images pour le remplir.")

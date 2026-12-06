@@ -6,3 +6,4 @@ __pycache__/
 historique_cnn.csv
 historique_images_cnn/
 historique_gru.json
+historique_stockage/

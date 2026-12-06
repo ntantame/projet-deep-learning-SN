@@ -8,6 +8,7 @@ import html as _html
 import io
 import json
 import re
+import tempfile
 import uuid
 from datetime import date, datetime
 from pathlib import Path
@@ -27,7 +28,29 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
 BASE_DIR = Path(__file__).resolve().parent
-FICHIER_HISTORIQUE_GRU = BASE_DIR / "historique_gru.json"
+_DOSSIER_HISTORIQUE = None
+
+
+def dossier_historique():
+    global _DOSSIER_HISTORIQUE
+    if _DOSSIER_HISTORIQUE is not None:
+        return _DOSSIER_HISTORIQUE
+    for candidat in [BASE_DIR / "historique_stockage", Path(tempfile.gettempdir()) / "ntantame_historique"]:
+        try:
+            candidat.mkdir(parents=True, exist_ok=True)
+            sonde = candidat / ".ecriture_ok"
+            sonde.write_text("ok", encoding="utf-8")
+            sonde.unlink()
+            _DOSSIER_HISTORIQUE = candidat
+            return candidat
+        except Exception:
+            continue
+    _DOSSIER_HISTORIQUE = BASE_DIR
+    return BASE_DIR
+
+
+def fichier_historique_gru():
+    return dossier_historique() / "historique_gru.json"
 ACCENT = "#4f46e5"
 ACCENT_2 = "#06b6d4"
 JOURS_BOURSE = CustomBusinessDay(calendar=USFederalHolidayCalendar())
@@ -529,29 +552,36 @@ def afficher_figure(fig):
 # Etat et navigation
 # --------------------------------------------------------------------------------------
 def charger_historique_gru():
-    try:
-        if FICHIER_HISTORIQUE_GRU.exists():
-            donnees = json.loads(FICHIER_HISTORIQUE_GRU.read_text(encoding="utf-8"))
-            return donnees if isinstance(donnees, list) else []
-    except Exception:
-        return []
+    for fichier in [fichier_historique_gru(), BASE_DIR / "historique_gru.json"]:
+        try:
+            if fichier.exists():
+                donnees = json.loads(fichier.read_text(encoding="utf-8"))
+                return donnees if isinstance(donnees, list) else []
+        except Exception:
+            continue
     return []
 
 
 def sauvegarder_historique_gru():
     try:
-        FICHIER_HISTORIQUE_GRU.write_text(
+        fichier_historique_gru().write_text(
             json.dumps(st.session_state.gru_historique, ensure_ascii=False), encoding="utf-8")
-    except Exception:
-        pass
+        if "gru_erreur_stockage" in st.session_state:
+            del st.session_state["gru_erreur_stockage"]
+    except Exception as e:
+        try:
+            st.session_state["gru_erreur_stockage"] = str(e)
+        except Exception:
+            pass
 
 
 def effacer_historique_gru_disque():
-    try:
-        if FICHIER_HISTORIQUE_GRU.exists():
-            FICHIER_HISTORIQUE_GRU.unlink()
-    except Exception:
-        pass
+    for fichier in [fichier_historique_gru(), BASE_DIR / "historique_gru.json"]:
+        try:
+            if fichier.exists():
+                fichier.unlink()
+        except Exception:
+            pass
 
 
 def initialiser_etat():
@@ -845,10 +875,12 @@ def tableau_historique(historique):
 
 def page_historique(meta, scaler):
     historique = st.session_state.gru_historique
+    if st.session_state.get("gru_erreur_stockage"):
+        st.warning("La sauvegarde locale de l'historique a échoué : " + str(st.session_state.gru_erreur_stockage))
     st.markdown(html("""
         <div class="bandeau bandeau-petit">
           <h2>Historique des prévisions</h2>
-          <p>Retrouvez toutes les prévisions faites pendant cette session, leurs détails et leur comparaison.</p>
+          <p>Retrouvez toutes les prévisions réalisées, conservées même après rechargement de la page, leurs détails et leur comparaison.</p>
         </div>"""), unsafe_allow_html=True)
     if not historique:
         st.info("L'historique est vide. Faites une première prévision.")
