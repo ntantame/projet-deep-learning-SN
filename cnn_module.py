@@ -4,6 +4,7 @@ Module 1 : reconnaissance des coups de cricket (ResNet50 fine-tune, PyTorch).
 Pages : Accueil, Analyser des images, Resultats (+ detail d'une image), Historique.
 Le style est dans style_cnn.css (aucun CSS dans ce fichier).
 """
+import csv
 import html as _html
 import io
 import json
@@ -24,6 +25,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 BASE_DIR = Path(__file__).resolve().parent
+FICHIER_HISTORIQUE_CNN = BASE_DIR / "historique_cnn.csv"
+DOSSIER_IMAGES_CNN = BASE_DIR / "historique_images_cnn"
+_CLASSES_HISTORIQUE = ["drive", "legglance-flick", "pullshot", "sweep"]
 FORMATS = ["jpg", "jpeg", "png", "webp", "bmp"]
 ACCENT = "#059669"
 GRIS = "#cbd5e1"
@@ -362,8 +366,58 @@ def afficher_figure(fig):
 # --------------------------------------------------------------------------------------
 # Etat de session et navigation
 # --------------------------------------------------------------------------------------
+def charger_historique_cnn():
+    entrees = []
+    if not FICHIER_HISTORIQUE_CNN.exists():
+        return entrees
+    try:
+        with open(FICHIER_HISTORIQUE_CNN, newline="", encoding="utf-8") as fichier:
+            for ligne in csv.DictReader(fichier):
+                chemin_image = BASE_DIR / ligne["image"]
+                if not chemin_image.exists():
+                    continue
+                entrees.append({
+                    "id": ligne["id"], "nom": ligne["nom"], "date": ligne["date"],
+                    "classe": ligne["classe"], "confiance": float(ligne["confiance"]),
+                    "probas": {c: float(ligne[f"proba_{c}"]) for c in _CLASSES_HISTORIQUE},
+                    "image": chemin_image.read_bytes(),
+                })
+    except Exception:
+        return []
+    return list(reversed(entrees))
+
+
+def sauvegarder_entree_cnn(entree):
+    try:
+        DOSSIER_IMAGES_CNN.mkdir(exist_ok=True)
+        nom_image = entree["id"] + ".jpg"
+        (DOSSIER_IMAGES_CNN / nom_image).write_bytes(entree["image"])
+        existe = FICHIER_HISTORIQUE_CNN.exists()
+        with open(FICHIER_HISTORIQUE_CNN, "a", newline="", encoding="utf-8") as fichier:
+            ecrivain = csv.writer(fichier)
+            if not existe:
+                ecrivain.writerow(["id", "date", "nom", "classe", "confiance"]
+                                  + [f"proba_{c}" for c in _CLASSES_HISTORIQUE] + ["image"])
+            ecrivain.writerow([entree["id"], entree["date"], entree["nom"], entree["classe"], entree["confiance"]]
+                              + [entree["probas"].get(c, 0.0) for c in _CLASSES_HISTORIQUE]
+                              + [f"historique_images_cnn/{nom_image}"])
+    except Exception:
+        pass
+
+
+def effacer_historique_cnn_disque():
+    try:
+        if FICHIER_HISTORIQUE_CNN.exists():
+            FICHIER_HISTORIQUE_CNN.unlink()
+        if DOSSIER_IMAGES_CNN.exists():
+            for fichier in DOSSIER_IMAGES_CNN.glob("*"):
+                fichier.unlink()
+    except Exception:
+        pass
+
+
 def initialiser_etat():
-    defauts = {"cnn_page": "accueil", "cnn_historique": [], "cnn_lot": [], "cnn_detail_id": None,
+    defauts = {"cnn_page": "accueil", "cnn_historique": charger_historique_cnn(), "cnn_lot": [], "cnn_detail_id": None,
                "cnn_upload_n": 0, "cnn_cam_cache": {}, "cnn_erreurs": []}
     for cle, valeur in defauts.items():
         if cle not in st.session_state:
@@ -380,6 +434,7 @@ def voir_detail(identifiant):
 
 
 def vider_historique():
+    effacer_historique_cnn_disque()
     st.session_state.cnn_historique = []
     st.session_state.cnn_lot = []
     st.session_state.cnn_cam_cache = {}
@@ -479,7 +534,7 @@ def page_accueil(config):
         st.markdown('<div class="titre-section">Bon à savoir</div>', unsafe_allow_html=True)
         st.markdown(html("""
             <div class="carte"><ul class="liste">
-              <li>Les images <b>ne sont pas enregistrées</b> sur un serveur : l'historique ne vit que dans votre session.</li>
+              <li>Les images analysées sont conservées dans l'historique de l'application sur ce serveur, même après rechargement de la page.</li>
               <li>Le modèle est plus fiable sur des photos où <b>le batteur est bien visible</b>.</li>
               <li>Une confiance faible ou deux classes proches signalent un cas ambigu.</li>
             </ul></div>"""), unsafe_allow_html=True)
@@ -548,6 +603,8 @@ def page_analyser(modele, config):
                               type="primary", width="content")
     if lancement:
         nouveaux, erreurs = analyser_fichiers(fichiers, modele, config)
+        for entree in nouveaux:
+            sauvegarder_entree_cnn(entree)
         if nouveaux:
             st.session_state.cnn_lot = [e["id"] for e in nouveaux]
             st.session_state.cnn_historique = list(reversed(nouveaux)) + st.session_state.cnn_historique

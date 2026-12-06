@@ -27,6 +27,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
 BASE_DIR = Path(__file__).resolve().parent
+FICHIER_HISTORIQUE_GRU = BASE_DIR / "historique_gru.json"
 ACCENT = "#4f46e5"
 ACCENT_2 = "#06b6d4"
 JOURS_BOURSE = CustomBusinessDay(calendar=USFederalHolidayCalendar())
@@ -527,11 +528,39 @@ def afficher_figure(fig):
 # --------------------------------------------------------------------------------------
 # Etat et navigation
 # --------------------------------------------------------------------------------------
+def charger_historique_gru():
+    try:
+        if FICHIER_HISTORIQUE_GRU.exists():
+            donnees = json.loads(FICHIER_HISTORIQUE_GRU.read_text(encoding="utf-8"))
+            return donnees if isinstance(donnees, list) else []
+    except Exception:
+        return []
+    return []
+
+
+def sauvegarder_historique_gru():
+    try:
+        FICHIER_HISTORIQUE_GRU.write_text(
+            json.dumps(st.session_state.gru_historique, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def effacer_historique_gru_disque():
+    try:
+        if FICHIER_HISTORIQUE_GRU.exists():
+            FICHIER_HISTORIQUE_GRU.unlink()
+    except Exception:
+        pass
+
+
 def initialiser_etat():
-    defauts = {"gru_page": "accueil", "gru_historique": [], "gru_dernier": None}
+    defauts = {"gru_page": "accueil", "gru_historique": charger_historique_gru(), "gru_dernier": None}
     for cle, valeur in defauts.items():
         if cle not in st.session_state:
             st.session_state[cle] = valeur
+    if st.session_state.gru_dernier is None and st.session_state.gru_historique:
+        st.session_state.gru_dernier = st.session_state.gru_historique[0]["id"]
 
 
 def aller(page):
@@ -539,6 +568,7 @@ def aller(page):
 
 
 def vider_historique():
+    effacer_historique_gru_disque()
     st.session_state.gru_historique = []
     st.session_state.gru_dernier = None
 
@@ -761,6 +791,7 @@ def page_prediction(modele, scaler, meta):
                     connu, source = lire_saisie_manuelle(texte, derniere), "Saisie manuelle"
                 entree = calculer_entree(modele, scaler, meta, connu, apres, source, mode)
             st.session_state.gru_historique.insert(0, entree)
+            sauvegarder_historique_gru()
             st.session_state.gru_dernier = entree["id"]
             # Le résultat n'est plus affiché sous le formulaire : on ouvre sa page dédiée.
             st.session_state.gru_page = "resultat"

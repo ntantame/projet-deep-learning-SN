@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .streamlit/secrets.toml
 *.log
+historique_cnn.csv
+historique_images_cnn/
+historique_gru.json
